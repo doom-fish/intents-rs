@@ -15,6 +15,20 @@ Classes that the macOS SDK marks `API_UNAVAILABLE(macos)` aren't wrapped. Versio
 - macOS 11 or later; the Swift bridge's deployment target is macOS 11.
 - Newer types return an error on older systems: `CallGroup` needs macOS 11.3; `CallRecord`, `CallRecordFilter`, the focus-status and share-focus-status types, `VoiceShortcutCenter`, `SendMessageAttachment`, the send-message response and donation metadata, the start-call handling helpers and `CurrencyAmount` need macOS 12; the answer-call and hang-up-call types need macOS 13.1; the edit-message and unsend-messages types and `MessageLinkMetadata` need macOS 14; `MessageReaction` and `Sticker` need macOS 15.
 
+Build an `x86_64` macOS binary with a deployment target of macOS 11.0 or later. Rust builds
+`x86_64` macOS binaries for macOS 10.12 by default. With that target, the binary loads the Swift runtime
+through `@rpath` and stops at launch with an error such as
+`Library not loaded: @rpath/libswiftCore.dylib`. Set `MACOSX_DEPLOYMENT_TARGET=11.0` in the
+environment, or set it for the project in `.cargo/config.toml`:
+
+```toml
+[env]
+MACOSX_DEPLOYMENT_TARGET = "11.0"
+```
+
+Cargo does not link the binary again when only this variable changes, so run `cargo clean`
+after you set it.
+
 ## Installation
 
 ```toml
